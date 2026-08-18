@@ -1,268 +1,263 @@
-# Established results
+# 確定した事実
 
-What this simulator has actually established, in one page. Curated by hand; every
-row names the source that can be re-read. Last revised **2026-08-19**.
+このシミュレータが実際に確定させたことを 1 ページにまとめたもの。手で編纂しており、
+各行は必ず読み返せる出典を名指しする。最終改訂 **2026-08-19**。
 
-This page is the *judgement* layer. Numbers, code structure and test inventories are
-derived elsewhere — see `docs/STATE.md` in the repo for anything checkable by machine.
-When this page and a repo document disagree, the repo document wins and this page is
-stale.
+このページは**判断の層**である。機械で導出できるもの（コード構造・tier 所属・項の数・
+ファイルパス）はリポジトリ側で生成しているので、ここには書かない — `docs/STATE.md` を見ること。
+このページとリポジトリの文書が食い違ったら、リポジトリの文書が正しく、このページが古い。
 
 ---
 
-## How to read this
+## 読み方
 
-**Confidence vocabulary**, used strictly (the same tiers as
-`docs/validation/superfluidity_knowledge_state.md`):
+**確信度の語彙**。厳密に使い分ける（`docs/validation/superfluidity_knowledge_state.md`
+と同じ階層）:
 
-| tier | meaning |
+| 階層 | 意味 |
 |---|---|
-| **proven** | exact/analytic identity, or agreement to round-off; a violation would be a code bug |
-| **measured** | numerical agreement with an independent calculation, within a stated tolerance |
-| **indicated** | one calculation, no independent check; could survive or not |
-| **assumed** | inherited from the model or the literature, not tested here |
-| **RETRACTED** | was reported, is wrong, and the reason is recorded so the number cannot come back |
+| **proven** | 厳密・解析的な恒等式、または丸め誤差の範囲で一致。破れていたらコードのバグ |
+| **measured** | 独立な計算との数値的一致。許容誤差を明記する |
+| **indicated** | 計算 1 本のみ、独立チェック無し。生き残るかもしれないし残らないかもしれない |
+| **assumed** | モデルまたは文献から継承。ここでは検証していない |
+| **撤回** | 報告されたが誤り。同じ数字が復活しないよう、その機構ごと残す |
 
-**Verification type**, which is orthogonal to confidence and must never be conflated:
-**A** = code correctness (our code against itself, or against another code).
-**B** = physics agreement (closed forms, limits, symmetry).
-**C** = model fidelity (against published *experimental* data). No amount of A implies C.
+**検証型**。確信度とは直交する軸で、決して混ぜてはならない。
+**A** = コードの正しさ（自分自身に対して、または他のコードに対して）。
+**B** = 物理の一致（閉形式・極限・対称性）。
+**C** = モデルの忠実度（公表された**実験**データに対して）。
+A をいくら積んでも C にはならない。
 
-**The date cutoff that disqualifies most older numbers.** `docs/campaign/fix_list.toml`
-lists 14 corrections; a run whose producing commit is not a descendant of all of them is
-not evidence. The heavy ones:
+**多くの古い数字を失格にする足切り。** `docs/campaign/fix_list.toml` に 14 件の修正があり、
+その全ての子孫でない commit が産んだ run は証拠にならない。重いもの:
 
-| merged | correction | what it invalidates |
+| merge | 修正内容 | 何を無効にするか |
 |---|---|---|
-| 2026-06-22 | Strang/Yoshida were **1st order** under DDI | every dynamics run with DDI |
-| 2026-07-08 | Eu quadratic Zeeman **11× too large** | every Eu run with a field |
-| 2026-07-27 | scalar `c_lhy` short by π(a_s/a_ho)√N — **6.8×** at ¹⁵¹Eu | every scalar-LHY energy |
-| 2026-07-27 | `full_bdg` UV counterterm subtracted ε_k twice | divergent at every F |
-| 2026-07-28 | tabulated LHY silently dropped on the GPU path | every GPU run with a table |
-| 2026-07-28 | tabulated LHY energy **2.5×** too large | reported LHY energies (not the dynamics) |
+| 2026-06-22 | DDI 有効時、Strang / Yoshida は**時間 1 次**だった | DDI 入りの全 dynamics run |
+| 2026-07-08 | Eu の二次ゼーマンが **11 倍**大きすぎた | 磁場つきの全 Eu run |
+| 2026-07-27 | scalar `c_lhy` が π(a_s/a_ho)√N ぶん不足 — ¹⁵¹Eu で **6.8 倍** | scalar LHY の全エネルギー |
+| 2026-07-27 | `full_bdg` の UV 相殺項が ε_k を二重に引いていた | 全ての F で発散 |
+| 2026-07-28 | tabulated LHY が GPU 経路で黙って落ちていた | table を使う全 GPU run |
+| 2026-07-28 | tabulated LHY のエネルギーが **2.5 倍** | 報告された LHY エネルギー（dynamics は無傷） |
 
-Rows below are post-cutoff, or independent of it (analytic, or a code-vs-code A claim
-that the corrections do not touch). Where a row predates it and still stands, it says so.
-
----
-
-## 1. ¹⁵¹Eu F=6 — what can be handed to the lab
-
-Inputs treated as settled: `a_s = 110 a_B` (Matsui *et al.*, Science **391**, 384 (2026),
-measured — supersedes the 135 a_B thesis estimate), `μ = 6.977 μ_B`, hence
-**ε_dd ≈ 0.54**. Seven scattering channels S = 0…12 remain unmeasured.
-
-| claim | type | confidence | evidence |
-|---|---|---|---|
-| **A B_z ramp cannot cross between the two weak-field branches at any rate.** `B_z F_z` commutes with `J_z = L_z + S_z`; the two static branches sit in different J_z sectors, so a ramp slides along its own J_z surface (S_z −5.52 → −3.00 against L_z −0.23 → −2.75 — Einstein–de Haas) instead of converting | B | **proven** (selection rule) + **measured** (no conversion at 7 rates, 1.8–1750 ms, at κ = 1.8 and 0.9; pin-induced J_z drift 4×10⁻³) | #335 / PR #352, `docs/guides/eu_kappa_hysteresis_loop.md` §5.4 |
-| **The deliverable prediction is a Stern-Gerlach level count, not a loop width.** Ramp B_z **down** (≈90 → ≈20 µG in ≳17 ms) at two trap aspect ratios and count Zeeman sublevels holding ≥5 % of the atoms: **6–7 at κ ≈ 1.8 vs 3–4 at κ ≈ 0.9** | B | **measured** | disjoint at all five rates 17.5–1750 ms; participation ratio 5.01–7.41 vs 1.60–2.88; J_z conserved to ≤3.6×10⁻⁴ on this leg at both κ. #335 |
-| Quote the **falling** leg only — at κ = 0.9 the *rising* leg's J_z is not conserved at slow rates, drifting to **−1.48, i.e. 55 % of its initial value**, because the pin torques a large transverse spin on that κ's soft manifold | A | **measured** | #335 |
-| Flower-branch spinodal **68.4 ± 0.15 µG** at 32³, [68.0, 68.5] at 64³ (0.2 % apart) | B | **measured** | #335 |
-| The polarised branch has **no** lower spinodal above 5 µG and is a verified stable minimum there; κ = 0.9 has **one** branch (two continuations from opposite ends agree to 6–7 digits in E) | B | **measured** | #335 |
-| **The prediction assumes a better transverse-field null than any lab has.** Doubling the symmetry-breaking pin from 0.068 to 0.136 µG *halves* the response (⟨F⊥⟩ 0.800 → 3.577 becomes 0.829 → 2.214). Both are far below realistic residual field | A | **measured** | #335; shielding specification is #340 |
-| **Polar-GS Bogoliubov modes are first-order protected against linear Zeeman**: dω/dB is machine-precision zero (3×10⁻¹² Hz/nT) at the c-sensitive modes, because polar's m → −m symmetry gives ⟨F_z⟩ = 0. The 17 Hz/nT Larmor slope applies to single atoms, not to these collective modes | B | **proven** (symmetry) + **measured** | `docs/guides/eu_sbi_handoff.md` |
-
-**Not a preparation route.** No ramp in this family prepares the flower ground state; the
-falling leg's conversion is a spinodal collapse landing +0.615 above the GS with ringing
-(#334 is the open question of how to nucleate it).
-
-**Limits to quote with all of the above:** T = 0 mean field, no thermal or technical
-noise, so the measured branch separations are an *upper* bound on what an experiment
-sees. LHY off (see §2 — there is no usable ε_LHY here).
+以下の各行は足切りより後のもの、または足切りと独立なもの（解析的なもの、あるいは
+これらの修正が触れないコード対コードの A 主張）。足切りより前で今も立つ行にはその旨を書いた。
 
 ---
 
-## 2. Beyond-mean-field at Eu F=6 — the wall
+## 1. ¹⁵¹Eu F=6 — 実験に渡せるもの
 
-This is the single most consequential established fact for the Eu programme, and it is
-negative.
+確定した入力として扱っているもの: `a_s = 110 a_B`（Matsui *et al.*, Science **391**, 384
+(2026) の測定値。修論の 135 a_B 推定を上書きする）、`μ = 6.977 μ_B`、したがって
+**ε_dd ≈ 0.54**。散乱チャネル S = 0…12 の 7 本は未測定のまま。
 
-| claim | type | confidence | evidence |
+| 主張 | 型 | 確信度 | 根拠 |
 |---|---|---|---|
-| **No LHY model arbitrates at Eu F=6.** `full_bdg` reports the mean field **dynamically unstable at every (Bz, c1, seed) cell** — seed and converged — which by the code's own criterion makes ε_LHY scheme-dependent. The closed forms are no better; this is a property of the state | B | **measured** | `docs/validation/full_bdg_scheme_dependence_eu_f6.md`; issue #337 |
-| All three escape routes are closed: **q** is 3×10⁻¹⁶ dimensionless at 50–80 µG and moving the table 9.6 % needs q = 0.5 (**15 orders**, i.e. kilogauss); **c₀/c₁** are Eu's scattering lengths, not knobs; **converging harder** buys 4–13× and stops | B | **measured** | same |
-| `IcosahedralLHY` returns NaN at `λ_spin < 0` — **which is the sign Eu F=6 production uses.** The closed form's `\|·\|` made it symmetric under c₁ → −c₁ and returned a real energy on a dynamically unstable branch (0.4 / 2.1 / 11.0 % high at c₁ = −0.05 / −0.1 / −0.2) | A | **proven** (domain) + **measured** (error) | `test_lhy_full_bdg_closed_form_parity.jl` |
-| `PolarTwoChannelLHY` is **30–70 % off at F = 6** (exact at F=1, ~1 % at F=2) — the two-channel reduction is exhaustive only up to F=2 | B | **measured** | `test_spinor_lhy.jl` |
-| **The LHY model does not change the arrest class.** K₃ × LHY 2×4 factorial at one revision: K₃=0 → all four LHY settings `stable_arrest`; K₃=200 → all four `sacrificial_arrest`. A **1.53× change in E_LHY** (full_bdg vs polar_contact) moves nothing | B | **measured** | #197/#199, `runs/eu_k3_lhy_control/factorial_2x4.json` |
-| **Do not quote an Eu F=6 LHY energy.** Tabulated LHY is **97 % of E_tot** there | A | **measured** | #172 |
-| `FullBdGLHY` is the correct general-spinor path — gated to ~1e-4 against `polar_contact` / `fm_contact` / the scalar limit — and since the fused-kernel fix its cost is a one-time 0.41 s table build, so accuracy is effectively free | A | **measured** | `test_lhy_full_bdg_closed_form_parity.jl` |
+| **B_z ランプはどのレートでも弱磁場の 2 分枝間を渡れない。** `B_z F_z` は `J_z = L_z + S_z` と交換し、2 つの静的分枝は別の J_z セクタに座る。ランプは変換する代わりに自分の J_z 面を滑る（S_z −5.52 → −3.00 に対し L_z −0.23 → −2.75 — これが Einstein–de Haas） | B | **proven**（選択則）+ **measured**（κ = 1.8 と 0.9 で 7 レート 1.8–1750 ms、いずれも変換なし。pin による J_z ドリフト 4×10⁻³） | #335 / PR #352、`docs/guides/eu_kappa_hysteresis_loop.md` §5.4 |
+| **渡せる予言はループ幅ではなく Stern-Gerlach の準位数。** B_z を**下向き**に（≈90 → ≈20 µG、≳17 ms で）2 つのトラップアスペクト比で振り、原子の 5 % 以上を持つゼーマン副準位を数える: **κ ≈ 1.8 で 6–7 本、κ ≈ 0.9 で 3–4 本** | B | **measured** | 17.5–1750 ms の 5 レート全てで disjoint、参加率 5.01–7.41 対 1.60–2.88、この leg では両 κ とも J_z が ≤3.6×10⁻⁴ で保存。#335 |
+| 引用するのは **falling** leg だけ。κ = 0.9 の *rising* leg は遅いレートで J_z が保存せず、**初期値の 55 % にあたる −1.48** までドリフトする — pin のトルクがその κ のソフト多様体上の大きな横スピンに効くため | A | **measured** | #335 |
+| flower 分枝の spinodal **68.4 ± 0.15 µG**（32³）、64³ で [68.0, 68.5]（0.2 % 差） | B | **measured** | #335 |
+| 偏極分枝には 5 µG より上に下側 spinodal が**存在せず**、そこで安定極小であることが検証済み。κ = 0.9 は分枝が **1 本**（両端からの 2 本の continuation が E で 6–7 桁一致） | B | **measured** | #335 |
+| **この予言はどの実験室よりも良い横磁場ヌルを仮定している。** 対称性を破る pin を 0.068 → 0.136 µG に倍にすると応答が*半減*する（⟨F⊥⟩ 0.800 → 3.577 が 0.829 → 2.214 になる）。どちらも現実の残留磁場よりはるかに小さい | A | **measured** | #335。遮蔽仕様そのものは #340 |
+| **polar 基底状態の Bogoliubov モードは線形ゼーマンに対し一次で保護される**: c 感受モードで dω/dB が機械精度ゼロ（3×10⁻¹² Hz/nT）。polar の m → −m 対称性が ⟨F_z⟩ = 0 を与えるため。17 Hz/nT の Larmor 傾きは単一原子の話であって、これらの集団モードには効かない | B | **proven**（対称性）+ **measured** | `docs/guides/eu_sbi_handoff.md` |
+
+**これは準備の経路ではない。** この系のどのランプも flower 基底状態を準備しない。falling leg
+の変換は spinodal collapse で、リンギングを伴って基底状態の +0.615 上に着地する（どう核形成
+させるかは #334 が開いている）。
+
+**上記すべてに添えるべき限界:** T = 0 の平均場、熱的ノイズも技術的ノイズも無し。したがって
+測られた分枝間隔は実験が見るものの**上界**である。LHY は off（§2 参照 — ここで使える ε_LHY は
+存在しない）。
 
 ---
 
-## 3. Self-bound dipolar droplets and the Barnett proposal (#338)
+## 2. Eu F=6 の beyond-mean-field — 壁
 
-| claim | type | confidence | evidence |
+Eu 計画にとって最も影響の大きい確定事実であり、そして否定的である。
+
+| 主張 | 型 | 確信度 | 根拠 |
 |---|---|---|---|
-| **For flux closure, `E_ddi = −ε_dd · E_s` exactly** (1e-12, at both F=1 and F=6) | B | **proven** | `gotcha_flux_closure_makes_ddi_exactly_minus_epsdd_times_contact` |
-| **Therefore ε_dd < 1 admits no self-bound droplet at any N, F or ℓ** — every energy term is positive and the cloud expands monotonically (checked to N = 10⁷). **Physical ¹⁵¹Eu at ε_dd = 0.54 cannot host the Yan–Li–Saito proposal as a droplet** | B | **proven** | #338; the paper's own Fig. 4(a) axis spans ε_dd 1.05–1.55 and its closing paragraph asks for ε_dd ≳ 1 |
-| Exact closed form for the stability boundary: `N_c = C(F,ℓ)·χ(ε_dd)/(ε_dd−1)^{5/2}` — **F and ε_dd factorize.** Reproduces the paper's Fig. 4(a) | B | **proven** | #338 |
-| **N_c(F=6)/N_c(F=1) = 1.598 at every ε_dd.** F enters the variational energy in exactly one place, the azimuthal spin-winding cost ⟨S_z²⟩ = F/2. "Qualitatively independent of F" is true of the mechanism, false of the stability window | B | **proven** | #338 |
-| The paper's quoted **B₀ = 0.2 µG contradicts its own definition by g = 9/2** (self-consistent value 0.0398 µG). L₀/T₀/D₀ all match to ≤0.7 %, so this is specific to B₀ — its Fig. 2(c) field axis is ambiguous by 4.5× | — | **measured** (literature defect) | #338 |
-| Quadratic Zeeman is a non-issue there: q/h = 1.43 kHz/G² at B ≈ 4–20 nT gives q̃/b̃ ~ 10⁻⁸–10⁻⁹ | B | **measured** | #338 |
-
-## 3b. Einstein–de Haas / Barnett transfer (closed 2026-07-31)
-
-| claim | type | confidence | evidence |
-|---|---|---|---|
-| **~99 % of the lost L_z becomes spin** (efficiency 0.991), independent of box and of time window | B | **measured** | `runs/eu_barnett_redo/`, PRs #160/165/166/177/217 |
-| The absolute ΔF_z does **not** converge (0.92 / 1.01 / 1.06) but the **ratio does** (spread 15 % → 1.1 %). A quantity that will not converge may be a transient — suspect that first | A | **measured** | same |
-| `L_z = −i(x∂_y − y∂_x)` is **ill-defined in a periodic box**; the leak source is the xy box only, z is irrelevant. `J_z` is conserved during the quench only | A | **proven** | same |
-| A ±Ω pair is **not** a mirror image — `SinusoidalWaveform` is a sine, so `B_y` must be flipped too. Chirality signs are guaranteed by symmetry, not measured | A | **proven** | `mistake_barnett_chirality_arms_not_mirror_images` |
+| **Eu F=6 ではどの LHY モデルも裁定しない。** `full_bdg` は**全ての (Bz, c1, seed) セル**で平均場を力学的に不安定と報告する — seed でも収束後でも。コード自身の基準により、これは ε_LHY が scheme-dependent であることを意味する。閉形式も同じで良くならない。これは状態の性質である | B | **measured** | `docs/validation/full_bdg_scheme_dependence_eu_f6.md`、issue #337 |
+| 逃げ道 3 本すべてが閉じている: **q** は 50–80 µG で 3×10⁻¹⁶（無次元）、表を 9.6 % 動かすには q = 0.5 が要る（**15 桁**、つまりキロガウス）。**c₀/c₁** は Eu の散乱長でありノブではない。**もっと収束させる**は 4–13 倍で頭打ち | B | **measured** | 同上 |
+| `IcosahedralLHY` は `λ_spin < 0` で NaN を返す — **これが Eu F=6 production の符号である。** 閉形式の絶対値記号が c₁ → −c₁ 対称にしてしまい、力学的に不安定な分枝の上で実数エネルギーを返していた（c₁ = −0.05 / −0.1 / −0.2 で 0.4 / 2.1 / 11.0 % 過大） | A | **proven**（定義域）+ **measured**（誤差） | `test_lhy_full_bdg_closed_form_parity.jl` |
+| `PolarTwoChannelLHY` は **F = 6 で 30–70 % ずれる**（F=1 で厳密、F=2 で ~1 %）— 2 チャネル還元が網羅的なのは F=2 まで | B | **measured** | `test_spinor_lhy.jl` |
+| **LHY モデルは arrest class を変えない。** K₃ × LHY の 2×4 factorial を 1 リビジョンで測定: K₃=0 → 4 設定すべて `stable_arrest`、K₃=200 → 4 設定すべて `sacrificial_arrest`。**E_LHY が 1.53 倍変わっても**（full_bdg 対 polar_contact）何も動かない | B | **measured** | #197/#199、`runs/eu_k3_lhy_control/factorial_2x4.json` |
+| **Eu F=6 の LHY エネルギーを引用してはならない。** そこでは tabulated LHY が **E_tot の 97 %** を占める | A | **measured** | #172 |
+| `FullBdGLHY` が正しい一般スピノル経路 — `polar_contact` / `fm_contact` / スカラー極限に対し ~1e-4 で gate されている。fused kernel の修正以降そのコストは一度きりの 0.41 s の表構築なので、精度は実質無料 | A | **measured** | `test_lhy_full_bdg_closed_form_parity.jl` |
 
 ---
 
-## 4. Matsui *et al.* EdH reproduction (#323, closed 2026-08-07)
+## 3. 自己束縛ドロップレットと Barnett 提案（#338）
 
-Matsui *et al.*, Science **391**, 384 (2026) / arXiv:2504.17357; code + data Zenodo 17303925.
-Full report: `docs/validation/matsui_campaign_report.md`.
-
-**Type A — we reproduce their simulation.**
-
-| dataset | observable | agreement | confidence |
+| 主張 | 型 | 確信度 | 根拠 |
 |---|---|---|---|
-| Fig. 4B, 45 fields | m = −6 population per field | per-field rms **1.1 %** | **measured** |
-| Fig. 4B | half-depth dip **width** | 12.740 vs 12.752 nT = **0.10 %** | **measured** |
-| `dataset_fig1/F.txt`, 5 ms | column density, 5 observables | **0.3–4 %** | **measured** |
-| Fig. 2C, 40 ms | 5 component populations | rms **0.0075** (criterion 0.02, pre-registered) | **measured** |
+| **flux closure では `E_ddi = −ε_dd · E_s` が厳密**（1e-12、F=1 と F=6 の両方で） | B | **proven** | `gotcha_flux_closure_makes_ddi_exactly_minus_epsdd_times_contact` |
+| **したがって ε_dd < 1 ではどの N・F・ℓ でも自己束縛ドロップレットは存在しない** — 全エネルギー項が正で、雲は単調に膨張する（N = 10⁷ まで確認）。**ε_dd = 0.54 の物理的 ¹⁵¹Eu では Yan–Li–Saito の提案はドロップレットとして成立しない** | B | **proven** | #338。論文自身の Fig. 4(a) の ε_dd 軸は 1.05–1.55 を張り、末尾の段落は ε_dd ≳ 1 を要求している |
+| 安定境界の厳密な閉形式: `N_c = C(F,ℓ)·χ(ε_dd)/(ε_dd−1)^{5/2}` — **F と ε_dd が分離する。** 論文の Fig. 4(a) を再現 | B | **proven** | #338 |
+| **N_c(F=6)/N_c(F=1) = 1.598、すべての ε_dd で。** F は変分エネルギーのただ 1 箇所、方位角方向のスピン巻きのコスト ⟨S_z²⟩ = F/2 にしか入らない。「F にほぼ依らない」は機構については真だが、安定窓については偽 | B | **proven** | #338 |
+| 論文の **B₀ = 0.2 µG は自身の定義と g = 9/2 だけ食い違う**（自己整合値は 0.0398 µG）。L₀/T₀/D₀ は ≤0.7 % で一致するので B₀ 固有の問題であり、Fig. 2(c) の磁場軸は 4.5 倍の曖昧さを持つ | — | **measured**（文献側の欠陥） | #338 |
+| そこでは二次ゼーマンは非問題: q/h = 1.43 kHz/G² は B ≈ 4–20 nT で q̃/b̃ ~ 10⁻⁸–10⁻⁹ | B | **measured** | #338 |
 
-**Parameters pinned by the reproduction.**
+## 3b. Einstein–de Haas / Barnett 移行（2026-07-31 クローズ）
 
-| parameter | value | how |
+| 主張 | 型 | 確信度 | 根拠 |
+|---|---|---|---|
+| **失われた L_z の ~99 % がスピンになる**（効率 0.991）。箱にも時間窓にも依らない | B | **measured** | `runs/eu_barnett_redo/`、PR #160/165/166/177/217 |
+| 絶対値 ΔF_z は**収束しない**（0.92 / 1.01 / 1.06）が、**比は収束する**（ばらつき 15 % → 1.1 %）。収束しない量はまず transient を疑うこと | A | **measured** | 同上 |
+| `L_z = −i(x∂_y − y∂_x)` は**周期箱で ill-defined**。leak 源は xy の箱だけで、z は無関係。`J_z` が保存するのは quench 中のみ | A | **proven** | 同上 |
+| ±Ω のペアは **mirror ではない** — `SinusoidalWaveform` は sin なので `B_y` も反転が要る。カイラリティの符号は対称性で保証されるものであって、測定結果ではない | A | **proven** | `mistake_barnett_chirality_arms_not_mirror_images` |
+
+---
+
+## 4. Matsui *et al.* EdH 再現（#323、2026-08-07 クローズ）
+
+Matsui *et al.*, Science **391**, 384 (2026) / arXiv:2504.17357。コードとデータは Zenodo 17303925。
+完全な報告: `docs/validation/matsui_campaign_report.md`。
+
+**型 A — 彼らのシミュレーションを再現する。**
+
+| データセット | 観測量 | 一致 | 確信度 |
+|---|---|---|---|
+| Fig. 4B、45 磁場点 | 磁場ごとの m = −6 占有 | 点ごと rms **1.1 %** | **measured** |
+| Fig. 4B | 半値**幅** | 12.740 対 12.752 nT = **0.10 %** | **measured** |
+| `dataset_fig1/F.txt`、5 ms | 柱密度、5 観測量 | **0.3–4 %** | **measured** |
+| Fig. 2C、40 ms | 5 成分の占有 | rms **0.0075**（基準 0.02、事前登録済み） | **measured** |
+
+**再現によって固定されたパラメータ。**
+
+| パラメータ | 値 | 決め手 |
 |---|---|---|
-| their `N` | **3.5×10⁴**, not the published 5×10⁴ (the output was normalised for plotting) | six independent observables all degrade at 5e4; Fig. 2C rms 0.0075 → 0.109 |
-| `c₁/c₀` | **0.0139 < r ≤ 0.0278** | ring count in m = −4 at 5 ms — resolution-independent across 32/64/128³ |
-| their shipped `c₁/c₀ = 1/3600` | **excluded** | one ring where the paper's Fig. 1E shows three |
-| `K₃` for m ≠ −6 | **2.6×10⁻²⁸ cm⁶/s**, zero free parameters | calibrated to 26 %/40 ms total-number decay |
-| `q` | **unresolvable** at a single field | see below |
+| 彼らの `N` | 公表値 5×10⁴ ではなく **3.5×10⁴**（出力を作図用に規格化していた） | 独立な 6 観測量すべてが 5e4 で悪化。Fig. 2C の rms は 0.0075 → 0.109 |
+| `c₁/c₀` | **0.0139 < r ≤ 0.0278** | 5 ms の m = −4 の環の数 — 32/64/128³ で解像度非依存 |
+| 彼らの同梱値 `c₁/c₀ = 1/3600` | **排除** | 論文の Fig. 1E が 3 環を示すところで 1 環しか出ない |
+| m ≠ −6 の `K₃` | **2.6×10⁻²⁸ cm⁶/s**、自由パラメータ 0 | 全原子数の 26 %/40 ms 減衰に較正 |
+| `q` | 単一磁場では**分解不能** | 下記 |
 
-**Type C — the model misses the experiment, and it is not a parameter.**
-Per-field residuals against experiment: rms **15.1σ** ours, **14.4σ** their published
-curve, and the two residual patterns are **correlated at 0.9705**. Both over-transfer near
-resonance and under-transfer in the wings; no single mechanism fixes both signs. Widths:
-12.740 (ours), 12.752 (theirs) against **11.800 ± 0.279** measured. **measured.**
+**型 C — モデルは実験を外し、それはパラメータではない。**
+実験に対する磁場ごとの残差は我々が rms **15.1σ**、彼らの公表曲線が **14.4σ**、そして
+2 つの残差パターンは **0.9705 で相関する**。両者とも共鳴近傍で過剰移送、翼で過小移送で、
+どちらの符号も 1 つの機構では直らない。幅は 12.740（我々）、12.752（彼ら）に対し測定値
+**11.800 ± 0.279**。**measured。**
 
-**Why the campaign stopped.** The published field axis carries up to **±10 nT** of offset
-error. The `q` effect being interpreted moves the observable by 0.0200 while **1.36 nT of
-field moves it 0.0416** — the systematic binds the axis held *fixed*, not only the one
-scanned. A single-field time series cannot constrain any of these parameters. **measured.**
+**キャンペーンを止めた理由。** 公表された磁場軸は最大 **±10 nT** のオフセット誤差を持つ。
+解釈しようとしていた `q` の効果が観測量を 0.0200 動かすのに対し、**磁場を 1.36 nT 動かすと
+0.0416 動く** — 系統誤差は走査する軸だけでなく、**固定した**軸をも縛る。単一磁場の時系列では
+これらのパラメータを 1 つも拘束できない。**measured。**
 
-**The experiment's "8–45 % atom deficit" is not loss** — their own Fig. S3 trap lifetime
-1/e = 2.54 s gives 0.20 % at 5 ms; 45 % would need a lifetime 303× faster than they
-measured. It is a counting bias correlated with spread into Stern-Gerlach spots
-(corr = −0.935, with negative population entries in the file). **measured.**
+**実験の「8–45 % の原子数欠損」は損失ではない** — 彼ら自身の Fig. S3 のトラップ寿命
+1/e = 2.54 s は 5 ms で 0.20 % を与える。45 % には自分たちの測定より 303 倍速い寿命が要る。
+実体は Stern-Gerlach スポットへの分散と相関した計数バイアス（corr = −0.935、ファイルには
+負の population まで入っている）。**measured。**
 
-**Closed with a number, not an argument:** spin-dependent 3-body on the 5 ms dip
-(−0.016 nT), unpadded DDI kernel (0.0187 nT), 1 nT field jitter (none resolvable),
-ramp-knot transient (predicted +0.0245 nT, **measured −0.0002**), integrator dt (0.0001 nT).
+**議論ではなく数字で閉じたもの:** 5 ms の dip へのスピン依存 3 体損失（−0.016 nT）、
+非パディング DDI カーネル（0.0187 nT）、1 nT の磁場ジッタ（分解不能）、ランプ節の過渡
+（予測 +0.0245 nT に対し**実測 −0.0002**）、積分器の dt（0.0001 nT）。
 
 ---
 
-## 5. Superfluidity and dipolar supersolidity
+## 5. 超流動性と双極子超固体
 
-Full knowledge-state map, with its own open questions:
-`docs/validation/superfluidity_knowledge_state.md`.
+未解決の問いも含む完全な知識地図: `docs/validation/superfluidity_knowledge_state.md`。
 
-| claim | type | confidence | evidence |
+| 主張 | 型 | 確信度 | 根拠 |
 |---|---|---|---|
-| **Rigid density is exact within mean field** — not an upper bound | B | **measured** | twisted-BC GP minimisation, independent code path, f_s from 1.5×10⁻⁴ to 0.53, 5e-3 relative, residuals verified not one-sided (#121) |
-| For a **textured** spinor the density-only f_s overestimates by up to **~20×**; the error tracks the **direction** spread, not the magnitude spread | B | **measured** | ratio 1.000 / 1.010 / 1.040 / 1.16 / **19.9** at spread 0 / 0.015 / 0.057 / 0.18 / 0.80 |
-| A textured state carries a **spin current**, so a scalar "spin f_s" is not defined by the twist formula at all — E(q) is *linear*, not quadratic | B | **proven** | +2.53, +1.26, 0, −1.25, −2.50 (×10⁻³), perfectly antisymmetric |
-| f_s ≈ 0 for a trapped cloud is **geometry, not state** | B | **proven** | no phase rigidity across a box with vacuum at the edge |
-| **Dipolar supersolid tube reproduced** (Roccuzzo & Ancilotto, PRA **99**, 041601(R) (2019)): transition bracketed ε_dd ∈ (1.41, 1.44) vs their ~1.40; **droplet count 11 is a prediction** (3 noise seeds agree), d = 1.443 µm | C | **measured** | `docs/validation/dipolar_supersolid_tube.md`, PRs #116/#118 |
-| Their species is **¹⁶⁶Er** (§II), not the ¹⁶⁴Dy of their introduction. With Dy no supersolid forms below ε_dd = 1.75 | — | **proven** (read the paper) | same |
-| **Transverse DDI padding is exactly box enlargement** (≤3e-12), and images converge **1/L², not 1/L³** — they are parallel *lines* of dipoles. Extrapolating with 1/L³ gives the wrong answer | A | **measured** | 3 ratios match 1/p² to 4 decimals and exclude 1/p³ (#118) |
+| **剛体密度は平均場の中で厳密** — 上界ではない | B | **measured** | ねじれ境界条件の GP 最小化、独立なコード経路、f_s は 1.5×10⁻⁴ から 0.53 まで、相対 5e-3、残差が片側でないことも確認済み（#121） |
+| **texture を持つ**スピノルでは密度のみの f_s が最大 **~20 倍**過大評価する。誤差は**向き**のばらつきに追随し、大きさのばらつきには追随しない | B | **measured** | ばらつき 0 / 0.015 / 0.057 / 0.18 / 0.80 に対し比 1.000 / 1.010 / 1.040 / 1.16 / **19.9** |
+| texture を持つ状態は**スピン流**を運ぶので、スカラーな「スピン f_s」はねじれの公式では定義すらされない — E(q) が 2 次ではなく*線形* | B | **proven** | +2.53, +1.26, 0, −1.25, −2.50（×10⁻³）で完全に反対称 |
+| トラップされた雲の f_s ≈ 0 は**状態ではなく幾何** | B | **proven** | 端が真空の箱には位相剛性が無い |
+| **双極子超固体チューブを再現**（Roccuzzo & Ancilotto, PRA **99**, 041601(R) (2019)）: 転移は ε_dd ∈ (1.41, 1.44) に挟まれ、論文の ~1.40 と整合。**ドロップレット数 11 は予言**（ノイズ seed 3 本が一致）、d = 1.443 µm | C | **measured** | `docs/validation/dipolar_supersolid_tube.md`、PR #116/#118 |
+| 彼らの原子種は §II の **¹⁶⁶Er** であって、序論の ¹⁶⁴Dy ではない。Dy では ε_dd = 1.75 未満で超固体は形成されない | — | **proven**（論文を読んだ結果） | 同上 |
+| **DDI の横方向パディングは箱の拡大と厳密に同値**（≤3e-12）で、像は **1/L³ ではなく 1/L²** で収束する — 双極子の平行な*線*だから。1/L³ で外挿すると誤った答えになる | A | **measured** | 3 つの比が 1/p² に小数 4 桁で一致し 1/p³ を排除（#118） |
 
 ---
 
-## 6. Evaporation to BEC (#75, #58)
+## 6. 蒸発冷却による BEC 生成（#75、#58）
 
-0-D truncated-Boltzmann model, re-based on parameter-free Luiten–Reynolds–Walraven theory
-(PRA **53**, 381 (1996)) with **every fit knob removed**. Guide:
-`docs/guides/eu_evaporation_optimization.md`.
+0 次元の切断ボルツマンモデル。パラメータフリーの Luiten–Reynolds–Walraven 理論
+（PRA **53**, 381 (1996)）に再基礎づけし、**フィッティングのノブを全て除去**した。
+ガイド: `docs/guides/eu_evaporation_optimization.md`。
 
-| claim | type | confidence | evidence |
+| 主張 | 型 | 確信度 | 根拠 |
 |---|---|---|---|
-| **Three-axis optimum: hold, then dump both.** Hold m_ω ≈ 1 and a_s ≈ a_s⁰ through cooling and formation (t ≈ 1.8 s), then open the waist ~1.7× (to the gravity floor m_ω = 0.60) and cut a_s to 0.25 a_s⁰ (K₃ → 0.004 K₃⁰). **N₀ gain 1.63×** (1.34×10⁵ → 2.19×10⁵), T = 48 nK, condensate fraction 0.90, T_c = 103 nK | B | **measured** (within the model) | joint coordinate descent, many multistarts |
-| The gain is a **relative** factor and is robust to the unmeasured K₃; the **absolute** N₀ is not | B | **indicated** | model over-predicts the measured 5.02×10⁴ at the low-loss band edge |
-| **K₃ is ab-initio, because no Eu measurement exists**: universal van-der-Waals K₃ = 3Cℏa⁴/m with C ≈ 7 ⇒ **1×10⁻⁴¹ m⁶/s**, band [1e-42, 1e-40]. Eu is only marginally universal (a/r_vdW ≈ 1.3) | B | **assumed** (theory) + **measured** (bracketing) | `docs/guides/evaporation_model.md` |
-| Direct-vs-BEC-fit K₃ differ by **~2.6×**, and the systematic is **dynamics, not density**: BEC forms while the trap is still tight (ω̄ ≈ 444 Hz, τ_3b ≈ 0.6 s), 3-body-limited before decompression. A 0-D model cannot fix this — Stoof-SGPE is the arbiter of the absolute number | B | **measured** | `reference_miyazawa_2021_thesis_eu_evap_params` |
-| The condensate three-body moment is **⟨n²⟩ = (8/21) n₀²**, not 4/7 (which is ⟨n⟩/n₀, the wrong moment) — and 8/21 is aspect-ratio invariant, so it survives DDI deformation | B | **proven** | Beta integral I₃/I₁; TF seed measures 0.381; 1D integral agrees to 6 digits (PR #80) |
+| **3 軸の最適解は「保持してから両方落とす」。** 冷却と凝縮体形成を通して m_ω ≈ 1 と a_s ≈ a_s⁰ を保持し（t ≈ 1.8 s）、その後ウエストを ~1.7 倍に開き（重力の床 m_ω = 0.60 まで）a_s を 0.25 a_s⁰ に切る（K₃ → 0.004 K₃⁰）。**N₀ の利得 1.63 倍**（1.34×10⁵ → 2.19×10⁵）、T = 48 nK、凝縮率 0.90、T_c = 103 nK | B | **measured**（モデル内で） | 座標降下法の同時最適化、多点スタート |
+| 利得は**相対的**な因子であり、未測定の K₃ に対して頑健。**絶対**の N₀ はそうではない | B | **indicated** | 低損失側の帯の端で、測定値 5.02×10⁴ に対しモデルは過大予測する |
+| **K₃ は ab-initio。Eu の測定値が存在しないため**: 普遍的な van der Waals 形 K₃ = 3Cℏa⁴/m に C ≈ 7 ⇒ **1×10⁻⁴¹ m⁶/s**、帯は [1e-42, 1e-40]。Eu は辛うじて普遍的（a/r_vdW ≈ 1.3） | B | **assumed**（理論）+ **measured**（帯で挟む） | `docs/guides/evaporation_model.md` |
+| 直接法と BEC フィットの K₃ は **~2.6 倍**違い、その系統誤差は**密度ではなく動力学**にある: トラップがまだ強いうちに BEC が形成され（ω̄ ≈ 444 Hz、τ_3b ≈ 0.6 s）、減圧の前に 3 体損失律速になる。0 次元モデルでは直せない — 絶対値の裁定者は Stoof-SGPE | B | **measured** | `reference_miyazawa_2021_thesis_eu_evap_params` |
+| 凝縮体の 3 体モーメントは **⟨n²⟩ = (8/21) n₀²** であって 4/7 ではない（4/7 は ⟨n⟩/n₀、モーメントが違う）。しかも 8/21 はアスペクト比に依らないので DDI 変形の下でも成立する | B | **proven** | ベータ積分 I₃/I₁、TF seed の実測 0.381、1 次元積分と 6 桁一致（PR #80） |
 
 ---
 
-## 7. Phase structure and analytic results
+## 7. 相構造と解析的結果
 
-| claim | type | confidence | evidence |
+| 主張 | 型 | 確信度 | 根拠 |
 |---|---|---|---|
-| **F=6 mean-field (g₁₀, g₁₂) phase diagram: polar wins nowhere** on the slice. FM takes the low-g₁₂ half, I_h the low-g₁₀/high-g₁₂ corner, cyclic a strip ~5 grid points wide between them | B | **measured** | 50×50 mesh, `docs/research_notes/F6_phase_boundaries.md`, `runs/F6_phase_diagram/result.json` |
-| **Lemma 1 (General-S), closed form**: β_S^(λspin) = [S(S+1) − 2F(F+1)] / [2F(F+1)] · β_S^(c₀) | B | **proven** | exact at 26 channel coefficients across 5 polyhedral cases (F=3 octa A₂, F=4 cube, F=6 icosa, F=8 cube-octa, F=10 dodec), rational arithmetic |
-| **Lemma 2**: the sign change is unique, at S_bd = √(2F(F+1)) ≈ **1.41 F** — *not* the 2F of the earlier empirical conjecture | B | **proven** | f(S) = S(S+1) − 2F(F+1) is strictly monotonic with f(0)<0, f(2F)>0 |
-| Rank-2 vanishing for polyhedral H ∈ {T, O, I}: no A₁ in the D² decomposition, so H-symmetrisation of T^(2)_aa is zero | B | **proven** | character formula; `scripts/manuscript/D2_H_irrep_character_proof.jl` |
-| **PCV wins at 50 µG; from 60 µG everything is uniform axial.** Competing-seed method over {flower, CSV, PCV, m_+F, polar}; at 50 µG the gap to second is 2.4e-3, at 60–80 µG all seeds agree to 1e-8…1e-15 | B | **indicated — MEAN FIELD ONLY, permanently**, unless the §2 wall moves | `project_eu_texture_phase_diagram_handoff_2026_07_28` |
+| **F=6 平均場 (g₁₀, g₁₂) 相図: polar はどこでも勝たない。** FM が低 g₁₂ の半分、I_h が低 g₁₀ / 高 g₁₂ の角、cyclic はその間の格子 5 点ぶんの帯 | B | **measured** | 50×50 メッシュ、`docs/research_notes/F6_phase_boundaries.md`、`runs/F6_phase_diagram/result.json` |
+| **Lemma 1（General-S）の閉形式**: β_S^(λspin) = [S(S+1) − 2F(F+1)] / [2F(F+1)] · β_S^(c₀) | B | **proven** | 5 つの多面体ケース（F=3 octa A₂、F=4 cube、F=6 icosa、F=8 cube-octa、F=10 dodec）にわたる 26 個のチャネル係数で有理数演算により厳密一致 |
+| **Lemma 2**: 符号変化は唯一で、境界は S_bd = √(2F(F+1)) ≈ **1.41 F**。以前の経験的予想の 2F では*ない* | B | **proven** | f(S) = S(S+1) − 2F(F+1) は狭義単調で f(0)<0、f(2F)>0 |
+| 多面体群 H ∈ {T, O, I} に対する rank-2 の消失: D² 分解に A₁ が現れないので、T^(2)_aa の H 対称化はゼロ | B | **proven** | 指標公式、`scripts/manuscript/D2_H_irrep_character_proof.jl` |
+| **50 µG では PCV が勝ち、60 µG 以上は一様軸方向。** {flower, CSV, PCV, m_+F, polar} による競合 seed 法。50 µG では 2 位との差が 2.4e-3、60–80 µG では全 seed が 1e-8…1e-15 で一致 | B | **indicated — 平均場のみ、恒久的に**（§2 の壁が動かない限り） | `project_eu_texture_phase_diagram_handoff_2026_07_28` |
 
 ---
 
-## 8. Numerical facts that constrain every result above
+## 8. 上記すべてを縛る数値的事実
 
-| claim | confidence | evidence |
+| 主張 | 確信度 | 根拠 |
 |---|---|---|
-| **With DDI active, bare Strang is time-first-order.** Use `split_step_midpoint!` (midpoint mean field) | **measured** | fix-list 2026-06-22, #45/#46/#47/#49 |
-| **In the droplet regime the ITP fixed point is displaced by dt** — it rises monotonically to an energy *above* the seed, reports `dpsi = 3e-6`, and gets peak density wrong by 44 %. Invariant under grid (0.4 %) and box (2 %), so a convergence scan *certifies the wrong answer*. Use L-BFGS | **measured** | `gotcha_itp_fixed_point_displaced_by_dt_in_droplet_regime` |
-| **Dealias off at 32³/box 24**: the 2/3 cutoff sits at k = 2.62, below the occupied band at k ≈ 4.3, and turning it on leaks ~17 % of ‖ψ‖² over a τ=100 ramp | **measured** | #335 config notes |
-| L-BFGS's ~600 iterations are **conditioning**, not a defect of the method: λ_min ≤ 3.0e-2 against μ_max ≈ 1.4e2 ⇒ κ ≥ 4.7e3, predicting 472 iterations. Preconditioning is the lever; the shipped `P_C` is the wrong one (diagonal in both spaces, the soft mode is neither) and is ~40× worse on the Eu+DDI soft manifold | **measured** | `docs/design/lbfgs_speed_limits.md`, #210/#278 |
-| Production DDI runs use the **bare unpadded kernel** — 2–5 % field error | **measured** | `project_ddi_production_runs_bare_unpadded_kernel_2026_07_29` |
-| **Discrete observables decide; continuous ones did not.** A 5 ms ring count rejected a candidate c₁ in one run and was identical across 32/64/128³. Twenty-four continuous-observable GPU arms decided nothing | — | Matsui campaign §3 |
+| **DDI が有効なとき、素の Strang は時間 1 次。** `split_step_midpoint!`（中点平均場）を使うこと | **measured** | fix-list 2026-06-22、#45/#46/#47/#49 |
+| **droplet 領域では ITP の不動点が dt でずれる。** seed より*高い*エネルギーへ単調に上昇し、`dpsi = 3e-6` を報告し、ピーク密度を 44 % 間違える。格子（0.4 %）と箱（2 %）に対して不変なので、**収束スキャンが誤答を認定してしまう**。L-BFGS を使うこと | **measured** | `gotcha_itp_fixed_point_displaced_by_dt_in_droplet_regime` |
+| **32³/box 24 では dealias を off に**: 2/3 カットオフが k = 2.62 にあり、占有帯 k ≈ 4.3 より下。on にすると τ=100 のランプで ‖ψ‖² が ~17 % 漏れる | **measured** | #335 の config 注記 |
+| L-BFGS の ~600 反復は手法の欠陥ではなく**条件数**である: λ_min ≤ 3.0e-2 に対し μ_max ≈ 1.4e2 ⇒ κ ≥ 4.7e3 で、472 反復を予測する。前処理こそが梃子で、同梱の `P_C` は間違った前処理（実空間でもフーリエ空間でも対角だが、ソフトモードはどちらでもない）であり Eu+DDI のソフト多様体では ~40 倍悪い | **measured** | `docs/design/lbfgs_speed_limits.md`、#210/#278 |
+| production の DDI run は**素の非パディングカーネル**を使っている — 場の誤差 2–5 % | **measured** | `project_ddi_production_runs_bare_unpadded_kernel_2026_07_29` |
+| **決着をつけるのは離散量で、連続量ではなかった。** 5 ms の環の数は候補の c₁ を 1 回の run で棄却し、32/64/128³ で同一だった。連続観測量の GPU アーム 24 本は何も決めなかった | — | Matsui キャンペーン §3 |
 
 ---
 
-## 9. RETRACTED
+## 9. 撤回
 
-Kept so the numbers cannot resurface from an old document.
+古い文書から数字が復活しないように残す。
 
-| retracted claim | why it was wrong |
+| 撤回された主張 | 誤りだった理由 |
 |---|---|
-| **"LHY cannot stop the Eu collapse — all five treatments identical"** (2026-06) | four of the five arms were secretly `c_lhy = 0`. The agreement was guaranteed regardless of physics. A stale null is the dangerous kind: a broken knob and a knob that does not matter look identical |
-| **"The mean-field texture verdict survives beyond mean field"** (2026-07-29) | `find_ground_state_lbfgs` had no `spinor_lhy` kwarg at all until PR #179, so all 40 `method: lbfgs` points ran mean field. The A/B against its `lhy: none` twin was **bit-identical on all 34 shared points**, and that was read as "the seeds are degenerate". **An A/B that comes back bit-identical is a broken-wiring hypothesis before it is a physics result** |
-| **"Spinor LHY closure stabilises on its own"** (claim 4 of the K₃×LHY factorial) | the separation was the closed-form `N_atoms` overstrength (PR #158), not physics |
-| **Evaporation gains of 3.48× and 1.46×** | the condensate three-body moment was ⟨n²⟩ = 4/7 n₀² (the *mean* density, wrong moment); with the correct 8/21 the three-axis result is **1.63×** |
-| **Reported LHY energy, every tabulated mode, before 2026-07-28** | energy was computed as n·V instead of ∫₀ⁿ V dn′, i.e. **exactly 2.5× too large** for every mode (ε ∝ n^{5/2}). The propagator used V directly and was unaffected — the dynamics were right and only the number printed beside them was wrong |
-| **"c1_ratio never reaches c₀"** (Matsui campaign) | `c₀ + 36c₁` is held fixed, and a fully polarised m = −F state feels only that combination. The GS energy being independent of c1_ratio is *correct*. This was a null from a degenerate knob, with no positive control |
-| **27 ms/step** for Eu 3D | taken from an ITP progress timer over 200 smoke steps, still first-call-compilation dominated. Warm, it is 1.5 ms/step at 32³ and 6.3 ms/step at 64³ — the figure was wrong by 15× and cost a scan 36 field points |
-| **All 230 stored `summary.json` results, newest 2026-06-02** | none carries a producing commit, and all predate the fix-list. `docs/validation/stored_results_vintage_audit.md` |
+| **「LHY は Eu の collapse を止められない — 5 つの処理すべてが同一」**（2026-06） | 5 腕のうち 4 腕がひそかに `c_lhy = 0` だった。物理に関わらず一致は保証されていた。古い null は危険な種類のものである — **壊れたノブと、効かないノブは見分けがつかない** |
+| **「平均場の texture 判定は beyond-mean-field でも生き残る」**（2026-07-29） | `find_ground_state_lbfgs` には PR #179 まで `spinor_lhy` kwarg が存在せず、`method: lbfgs` の 40 点すべてが平均場で走っていた。`lhy: none` の双子との A/B は**共有 34 点すべてで bit-identical** で、それが「seed が縮退している」と読まれた。**bit-identical で返ってきた A/B は、物理の結果である前に配線が壊れている仮説である** |
+| **「スピノルの closure が単独で安定化する」**（K₃×LHY factorial の claim 4） | 分離の正体は閉形式の `N_atoms` 過大（PR #158）であって物理ではなかった |
+| **蒸発冷却の利得 3.48 倍と 1.46 倍** | 凝縮体の 3 体モーメントが ⟨n²⟩ = 4/7 n₀²（*平均*密度、モーメントが違う）だった。正しい 8/21 で 3 軸の結果は **1.63 倍** |
+| **2026-07-28 以前の、tabulated 全モードで報告された LHY エネルギー** | エネルギーを ∫₀ⁿ V dn′ ではなく n·V で計算していたので、全モードで**きっかり 2.5 倍**大きかった（ε ∝ n^{5/2} のため）。伝播子は V を直接使うので無傷 — dynamics は正しく、その横に印字された数字だけが誤っていた |
+| **「c1_ratio は c₀ に届かない」**（Matsui キャンペーン） | `c₀ + 36c₁` が固定されており、完全偏極した m = −F 状態はその組み合わせしか感じない。基底状態エネルギーが c1_ratio に依存しないのが*正しい*。これは positive control の無い、縮退方向を振った null だった |
+| **Eu 3D の 27 ms/step** | 200 step のスモークにわたる ITP の進捗タイマーから取った値で、まだ初回コンパイルに支配されていた。ウォーム状態では 32³ で 1.5 ms/step、64³ で 6.3 ms/step — 15 倍外れており、スキャンから 36 磁場点を失わせた |
+| **保存済み `summary.json` 230 件すべて（最新 2026-06-02）** | どれも産んだ commit を記録しておらず、全て fix-list より前。`docs/validation/stored_results_vintage_audit.md` |
 
 ---
 
-## 10. Explicitly not established
+## 10. 明示的に確定していないこと
 
-Stated so that silence is not read as coverage.
+沈黙をカバレッジと読ませないために書く。
 
-- **Any beyond-mean-field statement about Eu F=6.** §2 — this is the binding constraint on
-  the whole programme, and it is not a matter of running longer.
-- **The seven ¹⁵¹Eu scattering lengths a_S (S = 0…12).** The polar-magnon spectroscopy
-  protocol (`docs/guides/eu_polar_magnon_proposal.md`) predicts σ(a_S) ≈ 0.05 a_B, but that
-  is an *expected precision for an unperformed experiment*, not a measurement. #342 maps
-  which claims actually depend on it.
-- **How large the beyond-mean-field correction to f_s is for a dipolar BEC.** The solid-⁴He
-  factor of ~20 is the only literature calibration, and it is a strongly correlated solid.
-- **The Matsui residual.** Model deficiency, not resolvable against the ±10 nT published
-  field systematic. The one remaining candidate — a parameter in their production run but
-  not in their distributed `setup_parameters` — is unfalsifiable from the release. An
-  author query is drafted and **unsent** (`docs/validation/matsui_author_query_draft.md`).
-- **Absolute N_BEC from the evaporation model.** Relative gains only; Stoof-SGPE is the
-  arbiter.
-- **Whether the Yan–Li–Saito mechanism survives in a trap.** §3 kills it as a *droplet* at
-  physical Eu; a trapped version would be a different prediction and has not been made.
+- **Eu F=6 の beyond-mean-field に関するあらゆる主張。** §2 — これが計画全体を縛る制約であり、
+  長く走らせれば済む話ではない。
+- **¹⁵¹Eu の 7 本の散乱長 a_S（S = 0…12）。** polar マグノン分光のプロトコル
+  （`docs/guides/eu_polar_magnon_proposal.md`）は σ(a_S) ≈ 0.05 a_B を予測するが、それは
+  *まだ行われていない実験の期待精度*であって測定ではない。どの主張が実際にこれに依存するかは
+  #342 が地図にしている。
+- **双極子 BEC で f_s の beyond-mean-field 補正がどれだけ大きいか。** 固体 ⁴He の ~20 倍という
+  値が文献上唯一の較正点だが、あれは強相関固体である。
+- **Matsui の残差。** モデルの不足であり、公表された ±10 nT の磁場系統誤差に対して分解不能。
+  残る唯一の候補 — 彼らの production run にあって配布された `setup_parameters` に無い
+  パラメータ — はリリース物からは反証不能。著者への問い合わせ文面は
+  `docs/validation/matsui_author_query_draft.md` に用意してあり**未送信**。
+- **蒸発モデルからの絶対 N_BEC。** 相対的な利得のみ。裁定者は Stoof-SGPE。
+- **Yan–Li–Saito の機構がトラップ中で生き残るか。** §3 は物理的 Eu で*ドロップレット*としては
+  否定したが、トラップ版は別の予言であり、まだ立てていない。
 
 ---
 
-## Maintaining this page
+## このページの保守
 
-- **A row without a source is not a row.** Every claim names the issue, PR, doc or test
-  that can be re-read.
-- **Retract in the same session** you discover the error, and move the row to §9 with the
-  mechanism — deleting it lets the number come back from an older document.
-- **Do not restate derivable facts here.** Code structure, tier membership, term counts and
-  file paths live in `docs/STATE.md`, which is generated and gated. This page is for
-  judgement: what a measurement means, and what it licenses you to say.
-- When adding a physics row, state its **verification type** — an A claim that reads like a
-  C claim is the failure this vocabulary exists to prevent.
+- **出典の無い行は行ではない。** 各主張は読み返せる issue・PR・文書・テストを名指しすること。
+- **撤回は誤りに気づいたその同じセッションで行い**、機構ごと §9 に移すこと。消すと、より古い
+  文書から数字が戻ってくる。
+- **導出できる事実をここに書き写さないこと。** コード構造・tier 所属・項の数・ファイルパスは
+  `docs/STATE.md` にあり、あちらは生成され gate されている。このページは判断のためのもの —
+  測定が何を意味し、何を言ってよいか。
+- 物理の行を足すときは**検証型を明記すること。** C のように読める A の主張こそ、この語彙が
+  防ぐために存在する失敗である。
