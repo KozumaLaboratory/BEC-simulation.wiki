@@ -27,6 +27,11 @@
 **A** = コードの正しさ、**B** = 物理の一致（閉形式・極限・対称性）、
 **C** = 公表された**実験**データとの一致。
 
+**このページは撤回の権威ではない。** 各主張の status はリポジトリ側の台帳
+`docs/campaign/claims.toml`（`eu-evap-*` の 11 行）がフィールドとして持っており、
+CI のゲートが「撤回された値が使用箇所で無標のまま書かれていないか」を検査している。
+このページと台帳が食い違ったら**台帳が正しく、このページが古い**。
+
 **この記事の一行要約。**
 
 > **euv3 のランプは熱力学的に 4.41×10⁴ 個の凝縮を許す（実測 5.02×10⁴ の 88 %）。
@@ -545,7 +550,7 @@ $N_{\rm BEC}\approx7\times10^3$、$T\approx110$ nK、凝縮体分率 0.96、BEC 
 | 5 | 古典場の絶対平衡 $N_0$ は cutoff 収束しない（64³/96³ 走査で単調減少、格子細分でも平坦化しない）。**固定 $k_{\rm cut}$ での相対比較にのみ使える** | **既知の限界** |
 | 6 | 強結合 SPGPE 平衡が $c_0=0.19$ で Rayleigh–Jeans の 2.29 倍（`@test_broken`） | **open**、#305 |
 | 7 | 双極子緩和率・技術的加熱率はモデルで 0。後者は測定可能量（RIN × $\nu_r^2$） | **未実装** |
-| 8 | 蒸発 arc の主張は `docs/campaign/claims.toml` の台帳に**1 行も入っていない**（台帳は EdH / LHY のみ）。撤回の追跡がこのページ頼みになっている | **ギャップ** |
+| 8 | 蒸発 arc のうち**トラップ整形（§5.5）が台帳 `docs/campaign/claims.toml` に未流入**。1.63× の利得・重力の床・3D SGPE の 1.28× は、scope も uncertainty も evidence status もフィールドとして書かれていない | **open**（`eu-evap-trap-shaping-gain-not-poured`） |
 
 ---
 
@@ -629,6 +634,7 @@ SPGPE の制御ループに繋ぐのは `number_conserving_callback`。
 | 三体アトラクタの導出（日本語） | `docs/theory/eu_evaporation_three_body_theory.md`（FROZEN 2026-07-25） |
 | 有限温度・形状最適化 | `docs/guides/eu_shape_finite_t.md` |
 | 開いている先行作業の登録簿 | `docs/campaign/prior_art/eu_evaporation.md` |
+| **主張の status（live / superseded / refuted / open）** | `docs/campaign/claims.toml`、`eu-evap-*` の 11 行 |
 
 **検証**: `test/solvers/test_evaporation.jl`（fast）、`test/solvers/test_evaporation_tools.jl`（ci）、
 `test/dynamics/test_spgpe.jl`（ci）、`test/dynamics/test_spgpe_reservoir.jl`（full）、
