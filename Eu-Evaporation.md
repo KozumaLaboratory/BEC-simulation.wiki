@@ -40,7 +40,7 @@
 
 ## 1. 何を作ろうとしているのか
 
-小妻研は 2022 年に ¹⁵¹Eu の BEC を報告した（[Miyazawa, Inoue, Matsui, Nomura, Kozuma,
+上妻研は 2022 年に ¹⁵¹Eu の BEC を報告した（[Miyazawa, Inoue, Matsui, Nomura, Kozuma,
 PRL **129**, 223401 (2022)](https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.129.223401)、
 [arXiv:2207.11692](https://arxiv.org/abs/2207.11692)）。交差光双極子トラップ（FORT）中の
 強制蒸発で、
@@ -674,5 +674,5 @@ SPGPE の制御ループに繋ぐのは `number_conserving_callback`。
 **¹⁵¹Eu の実験**
 - Y. Miyazawa, R. Inoue, H. Matsui, G. Nomura, M. Kozuma, *Bose–Einstein condensation of
   europium*, [PRL **129**, 223401 (2022)](https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.129.223401) / [arXiv:2207.11692](https://arxiv.org/abs/2207.11692)
-- 宮澤裕貴 博士論文（2021、小妻研）— **トラップと率の較正で最も権威がある一次資料**
+- 宮澤裕貴 博士論文（2021、上妻研）— **トラップと率の較正で最も権威がある一次資料**
 - H. Matsui *et al.*, Einstein–de Haas 効果、[arXiv:2504.17357](https://arxiv.org/abs/2504.17357) — 現行世代
